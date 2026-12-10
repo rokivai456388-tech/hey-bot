@@ -3194,22 +3194,22 @@ class AccountGenerator:
             mode_label = "Active" if active_mode else "Non-Active"
             callback(f"🚀 Initializing RG {mode_label} Guest Generation ({count} accounts, Region: {region})...")
 
-        for idx in range(1, count + 1):
+        failures = 0
+        max_failures = count * 8
+        while len(results) < count and failures < max_failures:
+            idx = len(results) + 1
             if callback:
                 callback(f"⌛ [Account {idx}/{count}] Generating guest credentials ({prefix}_)...")
             acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
             if acc:
                 results.append(acc)
                 if callback:
-                    callback(f"✅ [Account {idx}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | Status: {acc.get('status')}")
+                    callback(f"✅ [Account {len(results)}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | Status: {acc.get('status')}")
             else:
+                failures += 1
                 if callback:
-                    callback(f"⚠️ [Account {idx}/{count}] Generation failed, retrying...")
-                retry_acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
-                if retry_acc:
-                    results.append(retry_acc)
-                    if callback:
-                        callback(f"✅ [Account {idx}/{count}] Created: {retry_acc.get('name')} | UID: {retry_acc.get('uid')}")
+                    callback(f"⚠️ [Account {idx}/{count}] Generation failed, retrying ({failures})...")
+                time.sleep(1)
 
         if callback:
             callback(f"🎉 Generated {len(results)}/{count} RG accounts successfully.")

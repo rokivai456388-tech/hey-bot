@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080604">
-<title>REX SHADMAN — Royal Dashboard</title>
+<title>BM BAIZID — Royal Dashboard</title>
 <link rel="icon" href="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -563,9 +563,9 @@ body { min-height:100vh; min-height:100dvh; touch-action:pan-y; }
 
 <header class="topbar">
   <a class="tb-brand" href="/dashboard">
-    <div class="tb-logo"><img src="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg" alt="REX SHADMAN"></div>
+    <div class="tb-logo"><img src="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg" alt="BM BAIZID"></div>
     <div>
-      <div class="tb-name">REX SHADMAN</div>
+      <div class="tb-name">BM BAIZID</div>
       <div class="tb-tag">Royal Squad Hub</div>
     </div>
   </a>
@@ -648,7 +648,7 @@ body { min-height:100vh; min-height:100dvh; touch-action:pan-y; }
 
       <div class="notice">
         <i class="fa-solid fa-crown"></i>
-        <div>REX SHADMAN Engine Active • <b>12 Free Credits on New Account • 1 Device = 1 Account.</b></div>
+        <div>BM BAIZID Engine Active • <b>12 Free Credits on New Account • 1 Device = 1 Account.</b></div>
       </div>
 
       <button class="launch-btn" id="launch-btn" onclick="launchGroup()">
@@ -706,7 +706,7 @@ body { min-height:100vh; min-height:100dvh; touch-action:pan-y; }
       <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user"></i></div><div class="card-title">Account Summary</div></div>
       <div class="tx-row">
         <div class="tx-ic in"><i class="fa-solid fa-user"></i></div>
-        <div class="tx-info"><div class="tx-title" id="acc-username">username</div><div class="tx-time">REX SHADMAN Member · Account Overview</div></div>
+        <div class="tx-info"><div class="tx-title" id="acc-username">username</div><div class="tx-time">BM BAIZID Member · Account Overview</div></div>
       </div>
       <div class="tx-row">
         <div class="tx-ic out"><i class="fa-solid fa-coins"></i></div>
@@ -752,7 +752,7 @@ body { min-height:100vh; min-height:100dvh; touch-action:pan-y; }
   <div class="notice-modal">
     <button class="notice-x" onclick="closeNotice()"><i class="fa-solid fa-xmark"></i></button>
     <div class="notice-check"><i class="fa-solid fa-crown"></i></div>
-    <div class="notice-title" id="notice-title">REX SHADMAN Announcement</div>
+    <div class="notice-title" id="notice-title">BM BAIZID Announcement</div>
     <div class="notice-msg" id="notice-msg"></div>
     <button class="notice-btn" onclick="closeNotice()">Got It</button>
   </div>
@@ -778,7 +778,7 @@ body { min-height:100vh; min-height:100dvh; touch-action:pan-y; }
       <div class="lm-hl">
         <div class="lm-ic"><i class="fa-solid fa-bolt"></i></div>
         <div>
-          <div class="lm-ey">REX SHADMAN ENGINE</div>
+          <div class="lm-ey">BM BAIZID ENGINE</div>
           <div class="lm-tt">Launching your squad</div>
         </div>
       </div>
@@ -1101,7 +1101,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
   const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
   const region = String(cInfo.region || first.region || "BD").toUpperCase();
   const lv = Number(cInfo.level || 1);
-  const slogan = cInfo.slogan || "REX SHADMAN Automated Glory Squad";
+  const slogan = cInfo.slogan || "BM BAIZID Automated Glory Squad";
   const membersNum = Number(cInfo.member_count || 0);
   const capacity = Number(cInfo.capacity || 55);
   const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
@@ -1365,14 +1365,14 @@ async function copySquadValue(btn){
 
 function downloadSquadInfo(){
   if(!currentSquadExport || !currentSquadExport.bots.length) return;
-  const lines = ["REX SHADMAN — SQUAD INFO", "Guild ID: " + currentSquadExport.clanId, "", ...currentSquadExport.bots.flatMap((b, i) => [
+  const lines = ["BM BAIZID — SQUAD INFO", "Guild ID: " + currentSquadExport.clanId, "", ...currentSquadExport.bots.flatMap((b, i) => [
     "BOT " + (i + 1), "Name: " + b.nickname, "Level: " + b.level, "Region: " + b.region,
     "Account ID: " + b.account_id, "UID: " + b.auth_uid, "Password: " + b.password, "JWT Token: " + b.token, ""
   ])];
   const blob = new Blob([lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "REX-SHADMAN-Squad-" + currentSquadExport.clanId + ".txt";
+  a.download = "BM-BAIZID-Squad-" + currentSquadExport.clanId + ".txt";
   a.click();
 }
 function closeSquadModal(){ document.getElementById("squad-modal").classList.remove("active"); }
