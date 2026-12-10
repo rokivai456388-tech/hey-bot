@@ -7123,8 +7123,23 @@ async def refresh_account_profile(ad_or_uid):
         pass
     except Exception: pass
 
+def _jwt_fresh(tok, margin=1800):
+    """True if the JWT has not expired (or its expiry cannot be read and it is not ancient)."""
+    try:
+        import base64 as _b64
+        seg = str(tok).split(".")[1]
+        seg += "=" * (-len(seg) % 4)
+        exp = json.loads(_b64.urlsafe_b64decode(seg)).get("exp")
+        return bool(exp) and float(exp) - time.time() > margin
+    except Exception:
+        return False
+
+
 async def process_account_uid_pass(uid, password, region_hint=None):
     cached = cache_get(uid)
+    if cached and cached.get('token') and cached.get('access_token') and not _jwt_fresh(cached.get('token')):
+        print_info(f"[CACHE] {uid} token expired/unknown - fresh login")
+        cached = None
     if cached and cached.get('token') and cached.get('access_token'):
         if DEBUG_TEAM_PACKETS: print_success(f"[CACHE] {uid} loaded")
         acc_id = str(cached['account_id'])

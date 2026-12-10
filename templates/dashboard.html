@@ -1219,7 +1219,8 @@ function renderGuildCard(team, accs, logs, statsData){
 
   const uptimeStr = fmtUptime(Number(team.uptime_seconds || (statsData && statsData.uptime) || 0));
   const lastMatch = activeMatches > 0 ? `${activeMatches} Live` : "Ready";
-  const goalPct = Math.max(5, Math.min(100, ((displaySquadGlory + matchesDone * 50) % 100) || 15));
+  // Real progress toward a 1000-match goal; once reached the goal grows by 1000 so the bar never "fills up" and looks finished
+  const goalPct = Math.max(3, Math.min(100, ((matchesDone % 1000) / 1000) * 100));
 
   const idArr = [...botIds].filter(Boolean);
   let latestMsg = "";
@@ -1257,7 +1258,7 @@ function renderGuildCard(team, accs, logs, statsData){
     </div>
     <div class="gc-stats" style="border-top:0;padding-top:0">
       <div class="gc-stat"><div class="l">Match Live</div><div class="v green">${esc(lastMatch)}</div></div>
-      <div class="gc-stat" style="grid-column:span 2"><div class="l">Progress (${matchesDone} matches done)</div>
+      <div class="gc-stat" style="grid-column:span 2"><div class="l">Progress (${matchesDone} matches done · goal ${(Math.floor(matchesDone/1000)+1)*1000})</div>
         <div style="margin-top:5px;height:6px;background:#080604;border:1px solid #493316;border-radius:10px;overflow:hidden"><div style="height:100%;width:${goalPct}%;background:linear-gradient(90deg,var(--amber),var(--gold))"></div></div>
       </div>
     </div>
