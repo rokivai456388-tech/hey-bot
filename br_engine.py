@@ -7277,9 +7277,10 @@ async def run_account_worker(ad, label, group_id=None):
             ad['account_id'], ad['token'], ad['server_time'],
             ad['aes_ak'], ad['iv_i'], region=reg, typ='ChaT')
 
-        if AUTO_JOIN_CLAN and CLAN_ID:
+        _auid = str(ad.get('auth_uid') or acc_id)
+        _target_clan = _CLAN_BY_UID.get(_auid) or (CLAN_ID if AUTO_JOIN_CLAN else "")
+        if _target_clan:
             #  dedup: pehle se clan mein ho toh request mat bhejo
-            _auid = str(ad.get('auth_uid') or acc_id)
             _done = set()
             if os.path.exists(CLAN_STATE_FILE):
                 try:
@@ -7294,7 +7295,7 @@ async def run_account_worker(ad, label, group_id=None):
                 for _ct in range(2):
                     try:
                         await asyncio.sleep(1.0 if _ct == 0 else 15.0)
-                        _okj, _errj = await join_clan(ad['token'], CLAN_ID)
+                        _okj, _errj = await join_clan(ad['token'], _target_clan)
                         if _okj: break
                         if "ALREADY_IN" in str(_errj).upper():
                             print_info(f"[CLAN] {_auid} already in a clan - done")
@@ -7371,11 +7372,19 @@ async def run_account_worker(ad, label, group_id=None):
                 try: await t
                 except Exception: pass
 
+_CLAN_BY_UID: Dict[str, str] = {}   # per-bot clan, so concurrent guilds don't overwrite each other
+_WORKER_SPECS: Dict[str, dict] = {}  # launch args, used by the watchdog to restart dead workers
+_BANNED_UIDS: set = set()
+
 async def account_loop_guest(uid, password, region_override=None, clan_override=None, group_id=None):
     global CLAN_ID, AUTO_JOIN_CLAN
     if clan_override:
         CLAN_ID = str(clan_override)
         AUTO_JOIN_CLAN = True
+        _CLAN_BY_UID[str(uid)] = str(clan_override)
+    _WORKER_SPECS[str(uid)] = dict(password=password, region_override=region_override,
+                                   clan_override=clan_override, group_id=group_id)
+    _fails = 0
     while True:
         try:
             print_info(f"[LOGIN] Guest {uid}...")
@@ -7384,6 +7393,7 @@ async def account_loop_guest(uid, password, region_override=None, clan_override=
             ad = await process_account_uid_pass(uid, password, region_hint=region_override)
             if ad == "BANNED":
                 print_error(f"[BANNED] Account {uid} permanently banned — stopping worker")
+                _BANNED_UIDS.add(str(uid))
                 try: bot_state.update_status(str(uid), "ERROR")
                 except Exception: pass
                 break
@@ -7391,7 +7401,9 @@ async def account_loop_guest(uid, password, region_override=None, clan_override=
                 print_error(f"Login failed {uid}, retry 15s")
                 try: bot_state.update_status(str(uid), "ERROR")
                 except Exception: pass
-                await asyncio.sleep(15); continue
+                _fails += 1
+                await asyncio.sleep(min(15 * _fails, 120)); continue
+            _fails = 0
             if region_override:
                 ad['region'] = region_override
             if ad.get('account_id'):

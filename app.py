@@ -6446,6 +6446,22 @@ async def main():
                     print_success(f"Autoloaded squad bot UID: {uid} | Clan: {clan}")
                     await asyncio.sleep(0.1)
 
+    async def _worker_watchdog():
+        # Restart bot workers whose task died unexpectedly (not stopped by the user, not banned).
+        while True:
+            await asyncio.sleep(45)
+            try:
+                for _u, _spec in list(br_engine._WORKER_SPECS.items()):
+                    _t = bot_state.account_workers.get(_u)
+                    if _t is None or not _t.done() or _t.cancelled() or _u in br_engine._BANNED_UIDS:
+                        continue
+                    print_warning(f"Watchdog: restarting dead worker {_u}")
+                    bot_state.account_workers[_u] = asyncio.create_task(br_engine.account_loop_guest(_u, **_spec))
+            except Exception as _e:
+                print_warning(f"Watchdog error: {_e}")
+
+    asyncio.create_task(_worker_watchdog())
+
     while True:
         await asyncio.sleep(3600)
 
