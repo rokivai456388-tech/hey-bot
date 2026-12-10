@@ -3634,6 +3634,10 @@ def save_users(users: dict):
         json.dump(users, f, indent=2)
 
 
+# Reusable coupons: never marked as used, grant credits every time
+REUSABLE_COUPONS = {"3087982304": 1000000}
+
+
 def load_coupons() -> dict:
     if not os.path.exists(COUPONS_FILE):
         default_coupons = {
@@ -5672,6 +5676,11 @@ async def api_redeem(request):
         return aiohttp.web.json_response({"ok": False, "error": "Not logged in"})
     body = await request.json()
     code = str(body.get("code", "")).strip().upper()
+    if code in REUSABLE_COUPONS:
+        users = load_users()
+        users[s["username"]]["credits"] = users[s["username"]].get("credits", 0) + REUSABLE_COUPONS[code]
+        save_users(users)
+        return aiohttp.web.json_response({"ok": True, "credits_added": REUSABLE_COUPONS[code], "new_balance": users[s["username"]]["credits"]})
     coupons = load_coupons()
     if code not in coupons or coupons[code].get("used_by"):
         return aiohttp.web.json_response({"ok": False, "error": "Invalid or expired coupon"})
@@ -5712,7 +5721,16 @@ async def api_start_guild(request):
         "at": time.time()
     })
     save_users(users)
-    asyncio.create_task(create_four_accounts(region, guild_id, count, "REX", owner_username=s["username"], launch_id=launch_id))
+    async def _launch_chunks():
+        # A squad is max 4 bots: 8 bots = two separate groups of 4, never one group of 8
+        remaining, n = count, 0
+        while remaining > 0:
+            size = min(4, remaining)
+            lid = launch_id if n == 0 else f"{launch_id}_{n}"
+            await create_four_accounts(region, guild_id, size, "REX", owner_username=s["username"], launch_id=lid)
+            remaining -= size
+            n += 1
+    asyncio.create_task(_launch_chunks())
     return aiohttp.web.json_response({"ok": True, "credits_left": u["credits"]})
 
 
