@@ -5295,6 +5295,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
 
         # Launch workers for each bot
         _prog(f"⚡ Launching {len(accounts)} BR Glory bot workers into lobby...")
+        br_engine._GROUP_SIZE[str(gid)] = len(accounts)
         for i, a in enumerate(accounts):
             uid_s = str(a["uid"])
             acc_id_s = str(a.get("account_id") or uid_s)
@@ -5582,6 +5583,7 @@ async def api_account_restart(request):
                         reg = t.get("region")
                         clan = t.get("clan_id")
                         gid = str(t.get("group_id") or t.get("clan_id") or "default")
+                        br_engine._GROUP_SIZE[gid] = len(t.get("accounts", []) or [])
                         launch_uid = str(a.get("uid") or launch_uid)
                         break
                 if pwd:
@@ -6375,6 +6377,7 @@ async def main():
         print_info(f"Auto-loading {len(existing_teams)} active squad teams from {TEAMS_DIR}...")
         for team in existing_teams:
             gid = team.get("group_id", "default")
+            br_engine._GROUP_SIZE[str(gid)] = len(team.get("accounts", []) or [])
             reg = team.get("region", "BD")
             clan = team.get("clan_id", "")
             for a in team.get("accounts", []):

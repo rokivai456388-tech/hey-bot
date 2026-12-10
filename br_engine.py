@@ -6309,6 +6309,11 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     key, iv, account_id="", account_data=None,
                                     account_level=2, max_reconnects=10, group_id=None):
     ts = _get_team_state(group_id)
+    _team_need = max(1, min(TEAM_BOTS, _GROUP_SIZE.get(str(group_id or "default"), TEAM_BOTS)))
+    _wait_since = time.time()
+    def _enough(_n):
+        # full squad, or (if one bot stays down for 2 min) at least 2 so the rest still play
+        return _n >= _team_need or (_n >= 2 and time.time() - _wait_since > 120)
     reconnects = 0
     if not addrs or ":" not in str(addrs):
         addrs = "202.81.106.94:39699"
@@ -6357,16 +6362,16 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 async with ts["lock"]:
                     n = len(ts["peers"])
                     is_leader = (ts["leader_uid"] == uid_str)
-                if is_leader and n >= TEAM_BOTS:
+                if is_leader and _enough(n):
                     # Short settle delay to ensure no late lower-UID leader takeover race
                     await asyncio.sleep(0.6)
                     async with ts["lock"]:
                         n = len(ts["peers"])
                         is_leader = (ts["leader_uid"] == uid_str)
-                    if is_leader and n >= TEAM_BOTS:
+                    if is_leader and _enough(n):
                         break
                 elif is_leader and (time.time() - wait_log_at) >= 15.0:
-                    print_info(f"⏳ [SQUAD] Waiting for full squad ({n}/{TEAM_BOTS} online) before creating team...")
+                    print_info(f"⏳ [SQUAD] Waiting for full squad ({n}/{_team_need} online) before creating team...")
                     wait_log_at = time.time()
                 await asyncio.sleep(0.4 if is_leader else 1.0)
 
@@ -6410,11 +6415,11 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                 return
             async with ts["lock"]:
                 n = len(ts["peers"])
-                if ts["leader_uid"] != uid_str or n < TEAM_BOTS:
+                if ts["leader_uid"] != uid_str or not _enough(n):
                     return
 
             await asyncio.sleep(TEAM_READY_DELAY)
-            print_info(f"👑 [SQUAD] Forming team ({n}/{TEAM_BOTS} online) · Leader: {uid_str}")
+            print_info(f"👑 [SQUAD] Forming team ({n}/{_team_need} online) · Leader: {uid_str}")
 
             async with ts["lock"]:
                 ts["team_code"] = None
@@ -6702,7 +6707,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         "key": current_key, "iv": current_iv}
                     ts.setdefault("known_uids", set()).add(uid_str)
                     # Deterministic fixed leader: lock once all TEAM_BOTS UIDs are known so brief match reconnects don't flip leader
-                    if len(ts["known_uids"]) >= TEAM_BOTS:
+                    if len(ts["known_uids"]) >= _team_need:
                         ts["fixed_leader"] = min(ts["known_uids"])
                         ts["leader_uid"] = ts["fixed_leader"]
                     elif ts.get("fixed_leader"):
@@ -6788,7 +6793,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         except Exception:
                             pass
                     # Keep team-wait clock reset while waiting for peers to come online or holding at cap
-                    waiting_peers = (TEAM_MODE and len(ts["peers"]) < TEAM_BOTS)
+                    waiting_peers = (TEAM_MODE and len(ts["peers"]) < _team_need)
                     if holding_max or any_peer_holding or waiting_peers:
                         connection_start_time = now
                         last_watchdog_check = now
@@ -7372,6 +7377,7 @@ async def run_account_worker(ad, label, group_id=None):
                 try: await t
                 except Exception: pass
 
+_GROUP_SIZE: Dict[str, int] = {}   # bots launched per group (a 2-bot squad must not wait for 4)
 _CLAN_BY_UID: Dict[str, str] = {}   # per-bot clan, so concurrent guilds don't overwrite each other
 _WORKER_SPECS: Dict[str, dict] = {}  # launch args, used by the watchdog to restart dead workers
 _BANNED_UIDS: set = set()
