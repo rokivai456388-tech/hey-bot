@@ -2203,7 +2203,9 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # ==================== CONFIG ====================
 CURRENT_DIR = os.path.dirname(os.path.abspath(globals().get("__file__", sys.argv[0]) if globals().get("__file__") else sys.argv[0]))
-ACCOUNTS_FILE = os.path.join(CURRENT_DIR, "accounts.json")
+DATA_DIR = os.environ.get("DATA_DIR") or CURRENT_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+ACCOUNTS_FILE = os.path.join(DATA_DIR, "accounts.json")
 
 
 class Config:
@@ -2388,7 +2390,7 @@ def create_proto(fields: Dict[Any, Any]) -> bytes:
     return bytes(buf)
 
 _FIELD_102_BYTES = create_proto({8: 3602980918476556118})
-DEVICES_FILE = os.path.join(CURRENT_DIR, "devices.json")
+DEVICES_FILE = os.path.join(DATA_DIR, "devices.json")
 
 def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: Optional[Tuple[str, str, str, str]] = None) -> None:
     model, sys_sw, gpu_r, gpu_v = dev_tuple or random.choice(DEVICES)
@@ -3214,12 +3216,14 @@ REGION_LANG = {"ME":"ar","IND":"hi","ID":"id","VN":"vi","TH":"th","BD":"bn",
 WEB_HOST = "0.0.0.0"
 WEB_PORT = int(os.environ.get("PORT", 8080))
 CURRENT_DIR = os.path.dirname(os.path.abspath(globals().get("__file__", sys.argv[0]) if globals().get("__file__") else sys.argv[0]))
-ACCOUNTS_FILE = os.path.join(CURRENT_DIR, "accounts.json")
-TOKEN_CACHE_FILE = os.path.join(CURRENT_DIR, "token_cache.json")
-DEVICES_FILE = os.path.join(CURRENT_DIR, "devices.json")
-CLAN_STATE_FILE = os.path.join(CURRENT_DIR, "clan_state.json")
-GLORY_FILE = os.path.join(CURRENT_DIR, "glory.json")
-TEAMS_DIR = os.path.join(CURRENT_DIR, "teams")
+DATA_DIR = os.environ.get("DATA_DIR") or CURRENT_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+ACCOUNTS_FILE = os.path.join(DATA_DIR, "accounts.json")
+TOKEN_CACHE_FILE = os.path.join(DATA_DIR, "token_cache.json")
+DEVICES_FILE = os.path.join(DATA_DIR, "devices.json")
+CLAN_STATE_FILE = os.path.join(DATA_DIR, "clan_state.json")
+GLORY_FILE = os.path.join(DATA_DIR, "glory.json")
+TEAMS_DIR = os.path.join(DATA_DIR, "teams")
 TOKEN_CACHE_TTL = 1200
 
 START_MATCH_INTERVAL    = 0.05
