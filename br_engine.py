@@ -3297,7 +3297,7 @@ TEAM_MEMBER_START_DELAY = 3.0
 TEAM_FINAL_WAIT         = 1.0
 TEAM_READY_DELAY = 1.0
 _accept_friend_request = True
-DEBUG_TEAM_PACKETS      = False      #  debug kam
+DEBUG_TEAM_PACKETS      = os.environ.get("DEBUG_TEAM_PACKETS", "").lower() in ("1", "true", "yes")  # set env DEBUG_TEAM_PACKETS=1 to trace team packets
 
 # =========================== ANTI-BAN ===========================
 def bypass_jitter(base, spread=0.35):
