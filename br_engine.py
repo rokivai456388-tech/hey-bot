@@ -3229,7 +3229,7 @@ TOKEN_CACHE_TTL = 1200
 START_MATCH_INTERVAL    = 0.05
 NEW_MATCH_DELAY         = 0.05     # LW FLOW style: 6s offline -> reload token -> next match
 MAX_CONCURRENT_MATCHES  = int(os.environ.get("MAX_CONCURRENT_MATCHES", "3"))  # live matches per squad at once; 0 = unlimited
-MAX_MATCH_DURATION      = 1500    # 25m max safety cap per UDP match
+MAX_MATCH_DURATION      = int(os.environ.get("MAX_MATCH_DURATION", "3000"))    # 50m max safety cap per UDP match
 MATCH_IDLE_TIMEOUT      = 20.0  # keep UDP alive until match completes & server awards EXP/Glory
 EXP_REFRESH_INTERVAL    = 30.0
 EXP_REFRESH_AFTER_MATCH_DELAY = 4.0
