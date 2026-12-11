@@ -1,7 +1,41 @@
-# -*- coding: utf-8 -*-
+#def init_cs_tracker():
+    with connect_db() as con:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS cs_accounts (
+                uid TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                glory INTEGER NOT NULL DEFAULT 0,
+                mode TEXT NOT NULL DEFAULT 'CS Ranked',
+                updated_at TEXT NOT NULL
+            )
+        """)
+
+@app.get("/api/cs-summary")
+def cs_summary():
+    with connect_db() as con:
+        rows = con.execute("""
+            SELECT uid, name, glory, mode, updated_at
+            FROM cs_accounts
+            WHERE mode = 'CS Ranked'
+            ORDER BY glory DESC
+            LIMIT 4
+        """).fetchall()
+
+    accounts = [dict(row) for row in rows]
+    total = sum(a["glory"] for a in accounts)
+
+    return jsonify(
+        mode="CS Ranked",
+        accounts=accounts,
+        account_count=len(accounts),
+        total_glory=total,
+        source="Manual records",
+        verified_live=False
+    ) -*- coding: utf-8 -*-
+   init_cs_tracker()
 # ==============================================================================
-#  REX BR RANK GLORY — Master Web System & Core Automation
-#  Brand: REX | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
+#  REX CS RANK GLORY — Master Web System & Core Automation
+#  Brand: BMN | Mode: Battle Royale (CS Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
 import asyncio
