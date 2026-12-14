@@ -3224,11 +3224,11 @@ DEVICES_FILE = os.path.join(DATA_DIR, "devices.json")
 CLAN_STATE_FILE = os.path.join(DATA_DIR, "clan_state.json")
 GLORY_FILE = os.path.join(DATA_DIR, "glory.json")
 TEAMS_DIR = os.path.join(DATA_DIR, "teams")
-TOKEN_CACHE_TTL = 1200
+TOKEN_CACHE_TTL = 3600
 
 START_MATCH_INTERVAL    = 0.05
 NEW_MATCH_DELAY         = 0.05     # LW FLOW style: 6s offline -> reload token -> next match
-MAX_CONCURRENT_MATCHES  = int(os.environ.get("MAX_CONCURRENT_MATCHES", "3"))  # live matches per squad at once; 0 = unlimited
+MAX_CONCURRENT_MATCHES  = int(os.environ.get("MAX_CONCURRENT_MATCHES", "50"))  # live matches per squad at once; 0 = unlimited
 MAX_MATCH_DURATION      = int(os.environ.get("MAX_MATCH_DURATION", "3000"))    # 50m max safety cap per UDP match
 MATCH_IDLE_TIMEOUT      = 20.0  # keep UDP alive until match completes & server awards EXP/Glory
 EXP_REFRESH_INTERVAL    = 30.0
