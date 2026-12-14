@@ -3243,11 +3243,11 @@ BR_MAP_ID              = 1
 ANTI_AFK_MIN_INTERVAL  = 1.8
 ANTI_AFK_MAX_INTERVAL  = 3.5
 
-MATCH_SEARCH_TIMEOUT   = 90.0
+MATCH_SEARCH_TIMEOUT   = 240.0
 MATCH_WATCHDOG_CHECK   = 15.0
 REGION_ROTATION_LIST   = ["ID", "SG", "TH", "MY", "VN", "PH"]
 REGION_ROTATE_EVERY_N  = 2
-MAX_SEARCH_ATTEMPTS    = 12
+MAX_SEARCH_ATTEMPTS    = 20
 
 SAFE_PLAY_MODE        = True
 BYPASS_TIMING_JITTER  = True
@@ -6556,7 +6556,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             if ts.get("search_started_at") is None:
                                 ts["search_started_at"] = now_s
                         if not search_logged:
-                            print_info(f"⚔️ [SEARCH] Searching BR Ranked match ({current_search_region}, 4/4 squad, 90s timeout)...")
+                            print_info(f"⚔️ [SEARCH] Searching BR Ranked match ({current_search_region}, 4/4 squad, {int(MATCH_SEARCH_TIMEOUT)}s timeout)...")
                             search_logged = True
                         try:
                             for _puid in list(ts["peers"].keys()):
@@ -6811,7 +6811,7 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             print_info(f"⏳ [SEARCH] Still searching {int(sd)}s / {int(MATCH_SEARCH_TIMEOUT)}s...")
                         if sd >= MATCH_SEARCH_TIMEOUT or search_attempts >= MAX_SEARCH_ATTEMPTS:
                             await _trigger_squad_restart(ts, f"No match in {int(MATCH_SEARCH_TIMEOUT)}s -> restarting search")
-                            raise ConnectionError("Search timeout 90s - restart")
+                            raise ConnectionError("Search timeout - restart")
 
                     try:
                         data = await _read_next_frame()
@@ -7139,9 +7139,11 @@ def _jwt_fresh(tok, margin=1800):
         seg = str(tok).split(".")[1]
         seg += "=" * (-len(seg) % 4)
         exp = json.loads(_b64.urlsafe_b64decode(seg)).get("exp")
-        return bool(exp) and float(exp) - time.time() > margin
+        if not exp:
+            return True
+        return float(exp) - time.time() > margin
     except Exception:
-        return False
+        return True   # unreadable expiry: keep the cached token (old behaviour)
 
 
 async def process_account_uid_pass(uid, password, region_hint=None):
