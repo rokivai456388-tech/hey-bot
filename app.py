@@ -3205,7 +3205,14 @@ class AccountGenerator:
             else:
                 if callback:
                     callback(f"⚠️ [Account {idx}/{count}] Generation failed, retrying...")
-                retry_acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
+                retry_acc = None
+                for _attempt in range(1, 6):
+                    retry_acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
+                    if retry_acc:
+                        break
+                    if callback:
+                        callback(f"⚠️ [Account {idx}/{count}] Retry {_attempt}/5 failed...")
+                    time.sleep(1.0)
                 if retry_acc:
                     results.append(retry_acc)
                     if callback:
