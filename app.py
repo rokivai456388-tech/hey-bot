@@ -6321,6 +6321,15 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/admin-panel", serve_admin)
     app.router.add_get("/admin-panel/", serve_admin)
 
+    # FF SlotForge pages (served at /slotforge/)
+    _sf_dir = os.path.join(CURRENT_DIR, "slotforge")
+    if os.path.isdir(_sf_dir):
+        async def _sf_index(request):
+            raise aiohttp.web.HTTPFound("/slotforge/index_2.html")
+        app.router.add_get("/slotforge", _sf_index)
+        app.router.add_get("/slotforge/", _sf_index)
+        app.router.add_static("/slotforge/", _sf_dir, name="slotforge")
+
     # Static assets
     if os.path.exists(ASSETS_DIR):
         app.router.add_static("/assets/", ASSETS_DIR, name="assets")

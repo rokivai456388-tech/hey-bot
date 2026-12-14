@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF SlotForge — Free Fire Custom & Tournament Arena</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111520;
+      --panel-2: #171c2b;
+      --text: #f3f6fc;
+      --muted: #9aa4b8;
+      --accent: #ff4655;
+      --accent-2: #ffb703;
+      --success: #22c55e;
+      --border: rgba(255, 255, 255, 0.09);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(255, 70, 85, 0.14), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(255, 183, 3, 0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { width: min(1160px, 92%); margin: 0 auto; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 11, 16, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090b10;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover { border-color: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--accent-2), #f59e0b);
+      border-color: transparent;
+      color: #090b10;
+      font-weight: 700;
+    }
+
+    .hero {
+      padding: 68px 0 48px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 70, 85, 0.14);
+      border: 1px solid rgba(255, 70, 85, 0.35);
+      color: #ff8a93;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
+      line-height: 1.18;
+      margin-bottom: 16px;
+      font-weight: 850;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+      max-width: 60ch;
+    }
+
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--accent-2); }
+    .stat-label { font-size: 0.84rem; color: var(--muted); }
+
+    .preview-card {
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+    .live-badge {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .match-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+
+    .meta-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meta-box small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .meta-box strong { font-size: 0.95rem; }
+
+    section { padding: 44px 0; }
+    .section-title { font-size: 1.65rem; font-weight: 800; margin-bottom: 8px; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h3 { margin-bottom: 8px; font-size: 1.08rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+
+    .whatsapp-float {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: #25d366;
+      color: #06210f;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(37, 211, 102, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      width: min(440px, 100%);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .modal h2 { margin-bottom: 6px; font-size: 1.3rem; }
+    .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus { outline: none; border-color: var(--accent); }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .alert-msg { padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
+
+    .alert-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .alert-msg.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index_2.html" class="brand">
+        <span class="brand-badge">FF</span>
+        <span>SlotForge Arena</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features">ফিচারসমূহ</a>
+        <a href="#how-it-works">নিয়মাবলি</a>
+        <a href="#payments">পেমেন্ট</a>
+      </nav>
+
+      <div class="nav-actions" id="navActions">
+        <button class="btn" id="openLoginBtn" type="button">লগইন / অ্যাকাউন্ট</button>
+        <a href="dashboard_2.html" class="btn btn-primary">ড্যাশবোর্ড</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="pill">⚡ Instant Slot Booking • bKash & Nagad Supported</div>
+        <h1>Free Fire কাস্টম ম্যাচ ও <span>টুর্নামেন্ট স্লট</span> বুকিং হাব</h1>
+        <p>
+          সহজেই নিজের প্লেয়ার নাম ও UID দিয়ে স্কোয়াড বা সলো/ডুও স্লট বুক করুন, পেমেন্ট রেফারেন্স সাবমিট করুন
+          এবং নির্ধারিত সময়ে ড্যাশবোর্ড থেকে সরাসরি Room ID ও Password সংগ্রহ করুন।
+        </p>
+
+        <div class="hero-buttons">
+          <button class="btn btn-primary" id="heroStartBtn" type="button">এখনই স্লট বুক করুন</button>
+          <a href="dashboard_2.html" class="btn">ম্যাচ লিস্ট দেখুন</a>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="statMatches">3</div>
+            <div class="stat-label">চলমান ও আসন্ন ম্যাচ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">UID ভেরিফায়েড স্লট</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">24/7</div>
+            <div class="stat-label">হেল্পলাইন সাপোর্ট</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="preview-card">
+        <div class="preview-header">
+          <strong>ফিচার্ড কাস্টম ম্যাচ</strong>
+          <span class="live-badge">OPEN SLOTS</span>
+        </div>
+        <h3 id="featuredMatchTitle">Bermuda Full Map Squad Cup</h3>
+        <p style="color: var(--muted); font-size: 0.9rem;">
+          নির্ভুল স্কোয়াড স্লট নির্বাচন করুন এবং ম্যাচ শুরুর ১৫ মিনিট আগে রুম ডিটেইলস পান।
+        </p>
+
+        <div class="match-meta">
+          <div class="meta-box">
+            <small>এন্ট্রি ফি</small>
+            <strong id="featuredEntryFee">৳100 / Squad</strong>
+          </div>
+          <div class="meta-box">
+            <small>প্রাইজ পুল</small>
+            <strong id="featuredPrizePool">৳1,200</strong>
+          </div>
+          <div class="meta-box">
+            <small>ম্যাপ ও মোড</small>
+            <strong>Bermuda • Squad</strong>
+          </div>
+          <div class="meta-box">
+            <small>বুকিং স্ট্যাটাস</small>
+            <strong id="featuredSlotsText">স্লট খোলা আছে</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" style="width: 100%;" id="featuredBookBtn" type="button">
+          স্লট বুকিং পেজে যান
+        </button>
+      </aside>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">কেন FF SlotForge ব্যবহার করবেন?</h2>
+      <p class="section-sub">প্লেয়ার ও অর্গানাইজার উভয়ের জন্য দ্রুত এবং স্বচ্ছ অভিজ্ঞতা।</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>১. সহজ স্লট বুকিং</h3>
+          <p>খালি স্লট বেছে নিয়ে প্লেয়ারের নাম, Free Fire UID এবং মোবাইল নম্বর দিয়ে মুহূর্তেই রিকোয়েস্ট পাঠান।</p>
+        </div>
+        <div class="card">
+          <h3>২. নিরাপদ Room ID ও Password</h3>
+          <p>পেমেন্ট অনুমোদনের পর ড্যাশবোর্ডে নির্ধারিত ম্যাচের Room ID ও Password দৃশ্যমান হবে।</p>
+        </div>
+        <div class="card">
+          <h3>৩. ইউনিফায়েড অ্যাডমিন কন্ট্রোল</h3>
+          <p>অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করলে সরাসরি অ্যাডমিন প্যানেলে গিয়ে সব ম্যাচ, স্লট ও ইউজার নিয়ন্ত্রণ করা যায়।</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <h2 class="section-title">কীভাবে অংশ নেবেন?</h2>
+      <p class="section-sub">মাত্র ৪টি সহজ ধাপে ম্যাচে যুক্ত হোন।</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>ধাপ ১: লগইন বা অ্যাকাউন্ট তৈরি</h3>
+          <p>আপনার নাম ও ইমেইল/ফোন দিয়ে লগইন করুন। অ্যাডমিন হলে অ্যাডমিন ক্রেডেনশিয়াল দিন।</p>
+        </div>
+        <div class="card">
+          <h3>ধাপ ২: স্লট ও পেমেন্ট সাবমিট</h3>
+          <p>ড্যাশবোর্ড থেকে পছন্দসই ম্যাচের স্লট নির্বাচন করে bKash বা Nagad ট্রানজেকশন ID দিন।</p>
+        </div>
+        <div class="card">
+          <h3>ধাপ ৩: রুম কোড নিয়ে খেলুন</h3>
+          <p>অ্যাডমিন কনফার্ম করার পর ড্যাশবোর্ড থেকে Room ID ও Password নিয়ে গেমে জয়েন করুন।</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="payments">
+      <h2 class="section-title">সাপোর্টেড পেমেন্ট মাধ্যম</h2>
+      <p class="section-sub">Send Money / Payment করার পর Transaction ID ড্যাশবোর্ডে জমা দিন।</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>bKash</h3>
+          <p>পার্সোনাল / মার্চেন্ট নম্বর: <strong>01700-000000</strong> (অ্যাডমিন প্যানেল থেকে আপডেটযোগ্য)</p>
+        </div>
+        <div class="card">
+          <h3>Nagad</h3>
+          <p>পার্সোনাল নম্বর: <strong>01800-000000</strong> (অ্যাডমিন প্যানেল থেকে আপডেটযোগ্য)</p>
+        </div>
+        <div class="card">
+          <h3>সরাসরি সাপোর্ট</h3>
+          <p>পেমেন্ট বা স্লট সংক্রান্ত যেকোনো সমস্যায় নিচের WhatsApp বাটনে ক্লিক করে যোগাযোগ করুন।</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-flex">
+      <div>© 2026 FF SlotForge Arena. সর্বস্বত্ব সংরক্ষিত।</div>
+      <div style="display: flex; gap: 16px;">
+        <a href="dashboard_2.html">ড্যাশবোর্ড</a>
+        <a href="admin_2.html">অ্যাডমিন প্যানেল</a>
+      </div>
+    </div>
+  </footer>
+
+  <a
+    href="https://wa.me/8801700000000?text=Hello%20FF%20SlotForge%20Support%2C%20I%20need%20help."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="whatsapp-float"
+  >
+    <span>💬 WhatsApp Help</span>
+  </a>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal">
+      <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close">✕</button>
+      <h2>লগইন / অ্যাকাউন্ট</h2>
+      <p>ইউজার অ্যাকাউন্টে ঢুকুন অথবা অ্যাডমিন ক্রেডেনশিয়াল দিয়ে সরাসরি অ্যাডমিন প্যানেলে যান।</p>
+
+      <div class="alert-msg" id="authAlert"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="authName">আপনার নাম / ইউজারনেম</label>
+          <input type="text" id="authName" placeholder="যেমন: Rahat FF" required />
+        </div>
+
+        <div class="form-group">
+          <label for="authContact">ইমেইল বা মোবাইল / Admin ID</label>
+          <input type="text" id="authContact" placeholder="017xxxxxxxx বা admin@slotforge.local" required />
+        </div>
+
+        <div class="form-group">
+          <label for="authSecret">পাসওয়ার্ড / Admin Key (ঐচ্ছিক প্লেয়ারদের জন্য)</label>
+          <input type="password" id="authSecret" placeholder="অ্যাডমিন হলে পাসওয়ার্ড দিন" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">প্রবেশ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      SESSION: "ff_slotforge_session_v1",
+      MATCHES: "ff_slotforge_matches_v1",
+      BOOKINGS: "ff_slotforge_bookings_v1",
+      ADMIN_PASS: "ff_slotforge_admin_pass_v1"
+    };
+
+    const defaultMatches = [
+      {
+        id: "M-101",
+        title: "Bermuda Full Map Squad Cup",
+        mode: "Squad",
+        map: "Bermuda",
+        entryFee: 100,
+        prizePool: 1200,
+        totalSlots: 12,
+        startTime: new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
+        roomId: "8492014",
+        roomPass: "7788",
+        status: "Open"
+      },
+      {
+        id: "M-102",
+        title: "Clash Squad Pro Showdown",
+        mode: "Squad",
+        map: "Alpine",
+        entryFee: 60,
+        prizePool: 500,
+        totalSlots: 8,
+        startTime: new Date(Date.now() + 5 * 3600 * 1000).toISOString(),
+        roomId: "",
+        roomPass: "",
+        status: "Open"
+      }
+    ];
+
+    function getMatches() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.MATCHES);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(defaultMatches));
+          return defaultMatches;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultMatches;
+      } catch {
+        return defaultMatches;
+      }
+    }
+
+    function getAdminPass() {
+      return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || "admin123";
+    }
+
+    function renderHomeStats() {
+      const matches = getMatches();
+      const statMatches = document.getElementById("statMatches");
+      if (statMatches) statMatches.textContent = String(matches.length);
+
+      const first = matches[0];
+      if (first) {
+        document.getElementById("featuredMatchTitle").textContent = first.title;
+        document.getElementById("featuredEntryFee").textContent = `৳${first.entryFee} / ${first.mode}`;
+        document.getElementById("featuredPrizePool").textContent = `৳${first.prizePool}`;
+        document.getElementById("featuredSlotsText").textContent =
+          first.status === "Open" ? `মোট ${first.totalSlots} স্লট` : first.status;
+      }
+
+      const sessionRaw = localStorage.getItem(STORAGE_KEYS.SESSION);
+      const navActions = document.getElementById("navActions");
+      if (sessionRaw && navActions) {
+        try {
+          const session = JSON.parse(sessionRaw);
+          if (session && session.name) {
+            const targetHref = session.role === "admin" ? "admin_2.html" : "dashboard_2.html";
+            const roleLabel = session.role === "admin" ? "অ্যাডমিন প্যানেল" : "ড্যাশবোর্ড";
+            navActions.innerHTML = `
+              <span style="color: var(--muted); font-size: 0.9rem;">হ্যালো, <strong>${escapeHtml(session.name)}</strong></span>
+              <a href="${targetHref}" class="btn btn-primary">${roleLabel}</a>
+              <button class="btn" id="logoutBtn" type="button">লগআউট</button>
+            `;
+            document.getElementById("logoutBtn")?.addEventListener("click", () => {
+              localStorage.removeItem(STORAGE_KEYS.SESSION);
+              window.location.reload();
+            });
+          }
+        } catch {
+          // ignore malformed session
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const authModal = document.getElementById("authModal");
+    const authAlert = document.getElementById("authAlert");
+    const loginForm = document.getElementById("loginForm");
+
+    function openModal() {
+      authAlert.className = "alert-msg";
+      authAlert.textContent = "";
+      authModal.classList.add("active");
+      authModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      authModal.classList.remove("active");
+      authModal.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("openLoginBtn")?.addEventListener("click", openModal);
+    document.getElementById("heroStartBtn")?.addEventListener("click", openModal);
+    document.getElementById("featuredBookBtn")?.addEventListener("click", () => {
+      window.location.href = "dashboard_2.html";
+    });
+    document.getElementById("closeModalBtn")?.addEventListener("click", closeModal);
+    authModal?.addEventListener("click", (e) => {
+      if (e.target === authModal) closeModal();
+    });
+
+    loginForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("authName").value.trim();
+      const contact = document.getElementById("authContact").value.trim();
+      const secret = document.getElementById("authSecret").value;
+
+      if (!name || !contact) {
+        authAlert.className = "alert-msg error";
+        authAlert.textContent = "অনুগ্রহ করে নাম এবং ইমেইল বা ফোন নম্বর দিন।";
+        return;
+      }
+
+      const isAdminAttempt =
+        contact.toLowerCase().includes("admin") ||
+        name.toLowerCase() === "admin" ||
+        secret.length > 0;
+
+      if (isAdminAttempt) {
+        if (secret === getAdminPass()) {
+          localStorage.setItem(
+            STORAGE_KEYS.SESSION,
+            JSON.stringify({ name, contact, role: "admin", loggedInAt: Date.now() })
+          );
+          authAlert.className = "alert-msg success";
+          authAlert.textContent = "অ্যাডমিন লগইন সফল! অ্যাডমিন প্যানেলে নিয়ে যাওয়া হচ্ছে...";
+          setTimeout(() => {
+            window.location.href = "admin_2.html";
+          }, 500);
+          return;
+        } else {
+          authAlert.className = "alert-msg error";
+          authAlert.textContent = "ভুল Admin Key/পাসওয়ার্ড! (ডিফল্ট: admin123)";
+          return;
+        }
+      }
+
+      localStorage.setItem(
+        STORAGE_KEYS.SESSION,
+        JSON.stringify({ name, contact, role: "user", loggedInAt: Date.now() })
+      );
+      authAlert.className = "alert-msg success";
+      authAlert.textContent = "লগইন সফল! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...";
+      setTimeout(() => {
+        window.location.href = "dashboard_2.html";
+      }, 500);
+    });
+
+    renderHomeStats();
+  </script>
+</body>
+</html>
